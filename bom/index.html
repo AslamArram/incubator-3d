@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incubator: bill of materials and nesting</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#141414;--mute:#55554f;--rule:#d5d5d0;--box:#f4f4f1;--warn:#fff1bd;--warnink:#3a3000}
+@media(prefers-color-scheme:dark){:root{--bg:#191918;--ink:#eee;--mute:#b4b4ad;--rule:#44443e;--box:#242422;--warn:#3f360e;--warnink:#ffeea4}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:break-word}
+a{color:inherit}
+main,header{max-width:1100px;margin:0 auto;padding:0 12px}
+h1{font-size:21px;line-height:1.2;margin:10px 0 6px}
+h2{font-size:19px;margin:22px 0 6px}
+h3{font-size:16px;margin:14px 0 6px}
+.warn{background:var(--warn);color:var(--warnink);border-radius:4px;padding:7px 10px;margin:0;font-size:14px;font-weight:600}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:4px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+button:focus-visible,a:focus-visible{outline:3px solid #e8a800;outline-offset:1px}
+.switches{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:6px 12px}
+.switches>div{max-width:1076px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 18px}
+.sw{display:flex;gap:4px;align-items:center}
+.sw>span{font-size:13px;color:var(--mute);margin-right:2px}
+.jump{display:flex;gap:16px;font-size:14px;margin:8px 0 0}
+.jump a{display:inline-block;padding:6px 0}
+#totals{font-weight:600;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 4px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}
+th{font-weight:600;color:var(--mute);line-height:1.2;vertical-align:bottom}
+#sum th:first-child,#sum td:first-child,#parts th:nth-child(-n+2),#parts td:nth-child(-n+2){text-align:left}
+#sum tr:last-child td{font-weight:700;border-top:2px solid var(--ink)}
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:12px}
+figure{margin:0;border:1px solid var(--rule);border-radius:6px;background:var(--box);overflow:hidden}
+.pic{display:block;width:100%;padding:0;border:0;border-radius:0;background:#fff;min-height:0;cursor:zoom-in}
+.pic img,#stage img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+.pic img{display:block;width:100%;height:auto;pointer-events:none}
+figcaption{padding:6px 10px 8px;font-size:13.5px}
+figcaption small{display:block;color:var(--mute);font-size:13px}
+.hint{font-size:13px;color:var(--mute);margin:0 0 6px}
+.notes{padding-left:20px;font-size:14px}
+.notes li{margin-bottom:5px}
+#viewer{position:fixed;inset:0;z-index:20;background:#222;color:#fff;display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+#viewer .bar{display:flex;gap:6px;align-items:center;padding:6px 8px}
+#viewer .bar span{flex:1;font-size:13px;line-height:1.25}
+#viewer button{background:#222;color:#fff;border-color:#777;min-width:44px}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;min-height:0}
+#stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;background:#fff;pointer-events:none}
+</style>
+</head>
+<body>
+<!--sitenav--><style>
+.sitenav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 6px;border-bottom:1px solid #8886;font:13px/1.2 system-ui,sans-serif;overflow-wrap:normal}
+.sitenav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:2px 3px;color:inherit;border:1px solid transparent;border-radius:4px}
+.sitenav a[aria-current=page]{font-weight:700;text-decoration:none;border-color:currentColor}
+@media(min-width:700px){.sitenav{display:flex;gap:8px;padding:4px 12px}.sitenav a{padding:2px 10px;min-height:34px}}
+@media print{.sitenav{display:none}}
+</style><div class="sitenav" role="navigation" aria-label="Pages"><a href="../">Weld lines 3D</a><a href="../sequence/">Welding sequence</a><a href="../weld-spots/">Weld spots and lines</a><a href="../bom/" aria-current="page">BOM and nesting</a></div><!--/sitenav-->
+<header>
+<h1>Incubator: bill of materials and nesting</h1>
+<p class="warn">For viewing only. Not for cutting: some corner notches are still being checked.</p>
+<nav class="jump" aria-label="On this page"><a href="#summary">Summary</a><a href="#partlist">Parts</a><a href="#nesting">Nesting</a><a href="#notes">Notes</a></nav>
+</header>
+<div class="switches"><div>
+<div class="sw" id="su" role="group" aria-label="Quantity"><button data-u="1">1 unit</button><button data-u="14">14 units</button></div>
+<div class="sw" id="ss" role="group" aria-label="Sheet size in mm"><span>Sheet</span><button data-s="1500x3000">1500x3000</button><button data-s="1250x2500">1250x2500</button></div>
+</div></div>
+<main>
+<h2 id="summary">Summary per thickness</h2>
+<p id="totals" role="status"></p>
+<table id="sum"></table>
+<h2 id="partlist">Parts</h2>
+<p class="hint" id="partsnote"></p>
+<table id="parts"></table>
+<h2 id="nesting">Nesting</h2>
+<p class="hint">Tap a picture to enlarge it, then pinch to zoom. In the pictures "sets" means units.</p>
+<div id="nests"></div>
+<h2 id="notes">Notes</h2>
+<ul class="notes"><li>Material: stainless steel 304.</li><li>Gap between parts 10 mm and sheet edge 10 mm. Both values are provisional.</li><li>Rectangle nesting (each part takes its bounding box, turned 0° or 90°). A CAM program may use fewer sheets.</li><li>For viewing only. Not for cutting: some corner notches are still being checked.</li><li>Press-brake hits: 1 hit per bend. Exceptions: the 2 bends at R38 on B1 are counted at 6 to 7 hits each, and the 4 closed hems on T1 at 2 hits each.</li><li>The hit count takes the folded edges on B1, B2 and B3 as one hit each.</li><li>B6 post is a 20 × 20 × 1.5 mm tube with no sheet drawing and is not counted.</li><li>The weld nut and the sleeve are not sheet parts.</li></ul>
+</main>
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Nesting picture">
+<div class="bar"><span id="vcap"></span><button id="vout" aria-label="Zoom out">&minus;</button><button id="vin" aria-label="Zoom in">+</button><button id="vfit">Fit</button><button id="vclose">Close</button></div>
+<div id="stage"><img id="vimg" alt="" draggable="false"></div>
+</div>
+<script type="application/json" id="data">{"parts":[{"code":"P1","name":"top plate","t":2,"q1":1,"q14":14,"w":850,"h":413},{"code":"P2","name":"pan and platform","t":2,"q1":1,"q14":14,"w":388.4,"h":721.6},{"code":"P3","name":"end pan","t":2,"q1":1,"q14":14,"w":216.7,"h":388.4},{"code":"P4","name":"stepped wall","t":2,"q1":1,"q14":14,"w":100,"h":341.5},{"code":"P5","name":"rolled wall","t":2,"q1":1,"q14":14,"w":100,"h":568.1},{"code":"P7","name":"water trap well","t":2,"q1":1,"q14":14,"w":155.5,"h":321.3},{"code":"P8","name":"well end plate","t":2,"q1":1,"q14":14,"w":204,"h":69},{"code":"B10","name":"hand pocket","t":1,"q1":4,"q14":56,"w":115,"h":195},{"code":"B1","name":"wrap","t":1,"q1":1,"q14":14,"w":1268.4,"h":433},{"code":"B2","name":"front plate","t":1,"q1":1,"q14":14,"w":857.5,"h":220.5},{"code":"B3","name":"back plate","t":1,"q1":1,"q14":14,"w":857.5,"h":220.5},{"code":"B7","name":"floor rib","t":1.5,"q1":2,"q14":28,"w":390,"h":79.6},{"code":"B9","name":"drawer cover","t":1.5,"q1":1,"q14":14,"w":160.5,"h":96},{"code":"O1","name":"outlet pocket","t":1,"q1":1,"q14":14,"w":217.2,"h":177.2},{"code":"S5","name":"tray ledge","t":1.5,"q1":2,"q14":28,"w":113,"h":38.8},{"code":"S6","name":"rear stop","t":1,"q1":1,"q14":14,"w":350,"h":31.3},{"code":"C1","name":"housing","t":1,"q1":1,"q14":14,"w":779.3,"h":85.5},{"code":"C2","name":"face bracket R","t":1.5,"q1":1,"q14":14,"w":43.2,"h":119.5},{"code":"C3","name":"face bracket L","t":1.5,"q1":1,"q14":14,"w":43.2,"h":119.5},{"code":"C4","name":"screen plate","t":1.5,"q1":1,"q14":14,"w":242,"h":148.1},{"code":"T1","name":"mattress tray","t":2,"q1":1,"q14":14,"w":858.8,"h":413.8}],"units":{"1":{"summary":[{"t":2,"pieces":8,"area":"0.881","s":{"1500x3000":1,"1250x2500":1},"bends":27,"hits":"31"},{"t":1.5,"pieces":8,"area":"0.128","s":{"1500x3000":1,"1250x2500":1},"bends":15,"hits":"15"},{"t":1,"pieces":10,"area":"0.940","s":{"1500x3000":1,"1250x2500":1},"bends":57,"hits":"67–69"}],"total":{"t":"Total","pieces":26,"area":"1.950","s":{"1500x3000":3,"1250x2500":3},"bends":99,"hits":"113–115"},"nests":[{"size":"1500x3000","t":2,"no":1,"of":1,"pieces":8,"bends":27,"used":"19.6","parts":[["P1",1],["P2",1],["P3",1],["P4",1],["P5",1],["P7",1],["P8",1],["T1",1]],"img":"img/nest-1u-1500x3000-2mm-1.webp","iw":1025,"ih":555},{"size":"1500x3000","t":1.5,"no":1,"of":1,"pieces":8,"bends":15,"used":"2.8","parts":[["B7",2],["B9",1],["S5",2],["C2",1],["C3",1],["C4",1]],"img":"img/nest-1u-1500x3000-1.5mm-1.webp","iw":1025,"ih":555},{"size":"1500x3000","t":1,"no":1,"of":1,"pieces":10,"bends":57,"used":"20.9","parts":[["B10",4],["B1",1],["B2",1],["B3",1],["O1",1],["S6",1],["C1",1]],"img":"img/nest-1u-1500x3000-1mm-1.webp","iw":1025,"ih":555},{"size":"1250x2500","t":2,"no":1,"of":1,"pieces":8,"bends":27,"used":"28.2","parts":[["P1",1],["P2",1],["P3",1],["P4",1],["P5",1],["P7",1],["P8",1],["T1",1]],"img":"img/nest-1u-1250x2500-2mm-1.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1.5,"no":1,"of":1,"pieces":8,"bends":15,"used":"4.1","parts":[["B7",2],["B9",1],["S5",2],["C2",1],["C3",1],["C4",1]],"img":"img/nest-1u-1250x2500-1.5mm-1.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1,"no":1,"of":1,"pieces":10,"bends":57,"used":"30.1","parts":[["B10",4],["B1",1],["B2",1],["B3",1],["O1",1],["S6",1],["C1",1]],"img":"img/nest-1u-1250x2500-1mm-1.webp","iw":1022,"ih":555}]},"14":{"summary":[{"t":2,"pieces":112,"area":"12.334","s":{"1500x3000":5,"1250x2500":7},"bends":378,"hits":"434"},{"t":1.5,"pieces":112,"area":"1.793","s":{"1500x3000":1,"1250x2500":1},"bends":210,"hits":"210"},{"t":1,"pieces":140,"area":"13.166","s":{"1500x3000":4,"1250x2500":7},"bends":798,"hits":"938–966"}],"total":{"t":"Total","pieces":364,"area":"27.293","s":{"1500x3000":10,"1250x2500":15},"bends":1386,"hits":"1582–1610"},"nests":[{"size":"1500x3000","t":2,"no":1,"of":5,"pieces":29,"bends":98,"used":"88.9","parts":[["P3",1],["P5",5],["P7",1],["P8",12],["T1",10]],"img":"img/nest-14u-1500x3000-2mm-1.webp","iw":1025,"ih":555},{"size":"1500x3000","t":2,"no":2,"of":5,"pieces":20,"bends":52,"used":"67.9","parts":[["P1",6],["P3",1],["P5",6],["P7",1],["P8",2],["T1",4]],"img":"img/nest-14u-1500x3000-2mm-2.webp","iw":1025,"ih":555},{"size":"1500x3000","t":2,"no":3,"of":5,"pieces":19,"bends":44,"used":"52.3","parts":[["P1",8],["P2",2],["P3",3],["P5",3],["P7",3]],"img":"img/nest-14u-1500x3000-2mm-3.webp","iw":1025,"ih":555},{"size":"1500x3000","t":2,"no":4,"of":5,"pieces":23,"bends":126,"used":"45.9","parts":[["P2",12],["P3",5],["P4",1],["P7",5]],"img":"img/nest-14u-1500x3000-2mm-4.webp","iw":1025,"ih":555},{"size":"1500x3000","t":2,"no":5,"of":5,"pieces":21,"bends":58,"used":"19.1","parts":[["P3",4],["P4",13],["P7",4]],"img":"img/nest-14u-1500x3000-2mm-5.webp","iw":1025,"ih":555},{"size":"1500x3000","t":1.5,"no":1,"of":1,"pieces":112,"bends":210,"used":"39.9","parts":[["B7",28],["B9",14],["S5",28],["C2",14],["C3",14],["C4",14]],"img":"img/nest-14u-1500x3000-1.5mm-1.webp","iw":1025,"ih":555},{"size":"1500x3000","t":1,"no":1,"of":4,"pieces":21,"bends":110,"used":"79.3","parts":[["B10",1],["B1",6],["B2",1],["O1",4],["S6",2],["C1",7]],"img":"img/nest-14u-1500x3000-1mm-1.webp","iw":1025,"ih":555},{"size":"1500x3000","t":1,"no":2,"of":4,"pieces":21,"bends":110,"used":"79.3","parts":[["B10",1],["B1",6],["B2",1],["O1",4],["S6",2],["C1",7]],"img":"img/nest-14u-1500x3000-1mm-2.webp","iw":1025,"ih":555},{"size":"1500x3000","t":1,"no":3,"of":4,"pieces":36,"bends":174,"used":"70.5","parts":[["B10",7],["B1",2],["B2",12],["B3",1],["O1",6],["S6",8]],"img":"img/nest-14u-1500x3000-1mm-3.webp","iw":1025,"ih":555},{"size":"1500x3000","t":1,"no":4,"of":4,"pieces":62,"bends":404,"used":"63.4","parts":[["B10",47],["B3",13],["S6",2]],"img":"img/nest-14u-1500x3000-1mm-4.webp","iw":1025,"ih":555},{"size":"1250x2500","t":2,"no":1,"of":7,"pieces":29,"bends":96,"used":"83.8","parts":[["P3",2],["P4",14],["P7",6],["P8",2],["T1",5]],"img":"img/nest-14u-1250x2500-2mm-1.webp","iw":1022,"ih":555},{"size":"1250x2500","t":2,"no":2,"of":7,"pieces":20,"bends":77,"used":"69.8","parts":[["P2",3],["P7",8],["P8",5],["T1",4]],"img":"img/nest-14u-1250x2500-2mm-2.webp","iw":1022,"ih":555},{"size":"1250x2500","t":2,"no":3,"of":7,"pieces":24,"bends":82,"used":"80.2","parts":[["P3",6],["P5",6],["P8",7],["T1",5]],"img":"img/nest-14u-1250x2500-2mm-3.webp","iw":1022,"ih":555},{"size":"1250x2500","t":2,"no":4,"of":7,"pieces":18,"bends":44,"used":"55.9","parts":[["P1",5],["P3",6],["P5",7]],"img":"img/nest-14u-1250x2500-2mm-4.webp","iw":1022,"ih":555},{"size":"1250x2500","t":2,"no":5,"of":7,"pieces":8,"bends":23,"used":"39.9","parts":[["P1",4],["P2",3],["P5",1]],"img":"img/nest-14u-1250x2500-2mm-5.webp","iw":1022,"ih":555},{"size":"1250x2500","t":2,"no":6,"of":7,"pieces":7,"bends":21,"used":"38.3","parts":[["P1",4],["P2",3]],"img":"img/nest-14u-1250x2500-2mm-6.webp","iw":1022,"ih":555},{"size":"1250x2500","t":2,"no":7,"of":7,"pieces":6,"bends":35,"used":"26.7","parts":[["P1",1],["P2",5]],"img":"img/nest-14u-1250x2500-2mm-7.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1.5,"no":1,"of":1,"pieces":112,"bends":210,"used":"57.4","parts":[["B7",28],["B9",14],["S5",28],["C2",14],["C3",14],["C4",14]],"img":"img/nest-14u-1250x2500-1.5mm-1.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1,"no":1,"of":7,"pieces":18,"bends":86,"used":"71.2","parts":[["B1",2],["B2",7],["O1",4],["S6",2],["C1",3]],"img":"img/nest-14u-1250x2500-1mm-1.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1,"no":2,"of":7,"pieces":18,"bends":86,"used":"71.2","parts":[["B1",2],["B2",7],["O1",4],["S6",2],["C1",3]],"img":"img/nest-14u-1250x2500-1mm-2.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1,"no":3,"of":7,"pieces":18,"bends":72,"used":"75.8","parts":[["B1",2],["B3",7],["O1",4],["S6",2],["C1",3]],"img":"img/nest-14u-1250x2500-1mm-3.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1,"no":4,"of":7,"pieces":20,"bends":81,"used":"75.8","parts":[["B10",3],["B1",2],["B3",7],["O1",2],["S6",3],["C1",3]],"img":"img/nest-14u-1250x2500-1mm-4.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1,"no":5,"of":7,"pieces":62,"bends":449,"used":"64.3","parts":[["B10",53],["B1",2],["S6",5],["C1",2]],"img":"img/nest-14u-1250x2500-1mm-5.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1,"no":6,"of":7,"pieces":2,"bends":12,"used":"31.5","parts":[["B1",2]],"img":"img/nest-14u-1250x2500-1mm-6.webp","iw":1022,"ih":555},{"size":"1250x2500","t":1,"no":7,"of":7,"pieces":2,"bends":12,"used":"31.5","parts":[["B1",2]],"img":"img/nest-14u-1250x2500-1mm-7.webp","iw":1022,"ih":555}]}}}</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+let unit='1',size='1500x3000';
+const tr=(cells,tag)=>'<tr>'+cells.map(c=>'<'+(tag||'td')+'>'+c+'</'+(tag||'td')+'>').join('')+'</tr>';
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function render(){
+  const u=D.units[unit],T=u.total,sheets=u.summary.reduce((a,r)=>a+r.s[size],0);
+  document.querySelectorAll('#su button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===unit));
+  document.querySelectorAll('#ss button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===size));
+  $('totals').textContent=plural(+unit,'unit')+', sheets '+size+' mm: '+sheets+' sheets, '+T.pieces+' laser-cut pieces, '+T.area+' m² net, '+T.bends+' bends, '+T.hits+' press-brake hits.';
+  $('sum').innerHTML='<thead>'+tr(['Thickness','Sheets','Pieces','Net area m²','Bends','Press-brake hits'],'th')+'</thead><tbody>'+
+    u.summary.map(r=>tr([r.t+' mm',r.s[size],r.pieces,r.area,r.bends,r.hits])).join('')+
+    tr(['Total',sheets,T.pieces,T.area,T.bends,T.hits])+'</tbody>';
+  $('partsnote').textContent='Quantity for '+plural(+unit,'unit')+'. Flat size is the width × height of the flat pattern.';
+  $('parts').innerHTML='<thead>'+tr(['Code','Name','mm','Qty','Flat size mm'],'th')+'</thead><tbody>'+
+    D.parts.map(p=>tr([p.code,p.name,p.t,p['q'+unit],p.w+' × '+p.h])).join('')+'</tbody>';
+  $('nests').innerHTML=u.summary.map(r=>{
+    const list=u.nests.filter(x=>x.size===size&&x.t===r.t);
+    return '<h3>'+r.t+' mm: '+plural(list.length,'sheet')+'</h3><div class="sheets">'+list.map(x=>{
+      const title=x.t+' mm · sheet '+x.no+' of '+x.of+' · '+size;
+      return '<figure><button class="pic" data-cap="'+title+' · '+plural(+unit,'unit')+'" aria-label="Enlarge: '+title+'"><img src="'+x.img+'" width="'+x.iw+'" height="'+x.ih+'" loading="lazy" decoding="async" draggable="false" alt="Nesting, '+title+'"></button>'+
+        '<figcaption><b>'+title+'</b><br>'+plural(x.pieces,'piece')+', '+plural(x.bends,'bend')+', '+x.used+'% of the sheet used'+
+        '<small>Parts: '+x.parts.map(p=>p[0]+' ×'+p[1]).join(', ')+'</small></figcaption></figure>'}).join('')+'</div>'}).join('')}
+$('su').addEventListener('click',e=>{const b=e.target.closest('button');if(b){unit=b.dataset.u;render()}});
+$('ss').addEventListener('click',e=>{const b=e.target.closest('button');if(b){size=b.dataset.s;render()}});
+render();
+
+/* ---- enlarge: pinch, drag, wheel, double tap */
+const V=$('viewer'),S=$('stage'),I=$('vimg');
+let k=1,x=0,y=0,fit=1,opener=null,pushed=false,lastTap=0,moved=0;
+const pts=new Map();
+function place(){
+  const W=S.clientWidth,H=S.clientHeight,w=I.naturalWidth*k,h=I.naturalHeight*k;
+  x=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,x));y=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,y));
+  I.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'}
+function zoom(to,px,py){
+  to=Math.min(Math.max(fit*8,3),Math.max(fit,to));
+  x=px-(px-x)*to/k;y=py-(py-y)*to/k;k=to;place()}
+const mid=()=>[S.clientWidth/2,S.clientHeight/2];
+function reset(){if(!I.naturalWidth)return;fit=Math.min(S.clientWidth/I.naturalWidth,S.clientHeight/I.naturalHeight);k=fit;x=y=0;place()}
+function open(btn){
+  opener=btn;const img=btn.querySelector('img');
+  V.hidden=false;document.body.style.overflow='hidden';
+  $('vcap').textContent=btn.dataset.cap;I.alt=img.alt;I.onload=reset;I.src=img.getAttribute('src');if(I.complete)reset();
+  history.pushState({viewer:1},'');pushed=true;$('vclose').focus()}
+function hide(){V.hidden=true;document.body.style.overflow='';pts.clear();pushed=false;if(opener)opener.focus()}
+function close(){if(pushed)history.back();else hide()}
+addEventListener('popstate',()=>{if(!V.hidden)hide()});
+$('nests').addEventListener('click',e=>{const b=e.target.closest('.pic');if(b)open(b)});
+$('vclose').onclick=close;$('vfit').onclick=reset;
+$('vin').onclick=()=>zoom(k*1.5,...mid());$('vout').onclick=()=>zoom(k/1.5,...mid());
+addEventListener('keydown',e=>{if(V.hidden)return;
+  if(e.key==='Escape')close();else if(e.key==='+'||e.key==='=')zoom(k*1.5,...mid());else if(e.key==='-')zoom(k/1.5,...mid());
+  else if(e.key.startsWith('Arrow')){e.preventDefault();x+={ArrowLeft:60,ArrowRight:-60}[e.key]||0;y+={ArrowUp:60,ArrowDown:-60}[e.key]||0;place()}});
+const at=e=>{const r=S.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+S.addEventListener('pointerdown',e=>{S.setPointerCapture(e.pointerId);pts.set(e.pointerId,at(e));if(pts.size===1)moved=0;else moved=99});
+S.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;
+  const old=[...pts.values()],prev=pts.get(e.pointerId),p=at(e);pts.set(e.pointerId,p);
+  moved+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);
+  if(pts.size===1){x+=p[0]-prev[0];y+=p[1]-prev[1];place();return}
+  const now=[...pts.values()],c=a=>[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],d=a=>Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1;
+  const c0=c(old),c1=c(now);x+=c1[0]-c0[0];y+=c1[1]-c0[1];zoom(k*d(now)/d(old),c1[0],c1[1])});
+const up=e=>{if(!pts.delete(e.pointerId)||pts.size||moved>8||e.type!=='pointerup')return;
+  const now=performance.now();
+  if(now-lastTap<320){k>fit*1.2?reset():zoom(fit*3,...at(e));lastTap=0}else lastTap=now};
+S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
+S.addEventListener('wheel',e=>{e.preventDefault();zoom(k*Math.exp(-e.deltaY*.0015),...at(e))},{passive:false});
+addEventListener('resize',()=>{if(!V.hidden)reset()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.pic,#stage'))e.preventDefault()});
+})();
+</script>
+</body>
+</html>

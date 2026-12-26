@@ -1,10 +1,16 @@
-# Incubator: 3D model with weld lines
+# Incubator: sheet-metal pages
 
-Interactive 3D view of an infant incubator's sheet-metal assemblies, with every fiber-laser weld seam drawn in red and a weld table (lines and length) per assembly. Made for welding quotations.
+Pages for an infant incubator's sheet-metal assemblies, welded with a fiber laser.
 
-Open the page (after GitHub Pages is on):
+| Page | Link | What it is |
+|---|---|---|
+| Weld lines 3D | https://aslamarram.github.io/incubator-3d/ | 3D model with every weld seam in red and a weld table per assembly |
+| Welding sequence | https://aslamarram.github.io/incubator-3d/sequence/ | Proposed welding order, step by step on the 3D model. The welder must confirm it on a test piece |
+| Weld spots and lines | https://aslamarram.github.io/incubator-3d/weld-spots/ | Preview of tack spots and weld lines, with an example distortion screening (not FEA) |
+| BOM and nesting | https://aslamarram.github.io/incubator-3d/bom/ | Bill of materials and sheet nesting for 1 and 14 units. For viewing only, not for cutting |
 
-- All assemblies: https://aslamarram.github.io/incubator-3d/
+Direct links to one assembly on the 3D page:
+
 - Basin: https://aslamarram.github.io/incubator-3d/#basin
 - Chassis C: https://aslamarram.github.io/incubator-3d/#chassis
 - Control box: https://aslamarram.github.io/incubator-3d/#control
@@ -12,4 +18,4 @@ Open the page (after GitHub Pages is on):
 
 Per machine: 181 weld lines, 13.733 m (basin 5.177 m, chassis C 8.293 m, control box 0.264 m, mattress tray none).
 
-Seams are measured from the CAD models. The page is one self-contained HTML file (three.js r128, MIT licence, inlined). No CAD files are included.
+Seams are measured from the CAD models. The 3D pages are self-contained HTML files (three.js r128, MIT licence, inlined). No CAD or drawing files are included.
