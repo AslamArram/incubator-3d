@@ -38,10 +38,17 @@ li{margin:6px 0}
 </style>
 </head>
 <body>
+<!--sitenav--><style>
+.sitenav{display:grid;grid-template-columns:repeat(5,minmax(min-content,1fr));gap:2px;padding:4px 4px;border-bottom:1px solid #8886;font:12px/1.2 system-ui,sans-serif;overflow-wrap:normal}
+.sitenav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:2px 1px;color:inherit;border:1px solid transparent;border-radius:4px}
+.sitenav a[aria-current=page]{font-weight:700;text-decoration:none;border-color:currentColor}
+@media(min-width:700px){.sitenav{display:flex;gap:8px;padding:4px 12px;font-size:13px}.sitenav a{padding:2px 10px;min-height:34px}}
+@media print{.sitenav{display:none}}
+</style><div class="sitenav" role="navigation" aria-label="Pages"><a href="../">Weld lines 3D</a><a href="../sequence/">Welding sequence</a><a href="../weld-spots/">Weld spots and lines</a><a href="../bom/">BOM and nesting</a><a href="../dimensions/" aria-current="page">Dimensions</a></div><!--/sitenav-->
 <main>
 <h1>Incubator: overall dimensions</h1>
 <p>All sizes in mm · Stainless steel 304 · 28&nbsp;December&nbsp;2026</p>
-<nav><a href="../">3D view</a><a href="../bom/">Parts list and nesting</a><a href="Incubator_overall_dimensions.pdf">Download PDF</a></nav>
+<nav><a href="Incubator_overall_dimensions.pdf">Download PDF</a></nav>
 <table>
 <thead><tr><th>Group</th><th>Length</th><th>Width</th><th>Height</th><th>Sheet thickness</th><th>Quantity per incubator</th></tr></thead>
 <tbody><tr><td>Basin</td><td>850</td><td>413</td><td>109</td><td>2&nbsp;mm</td><td>1</td></tr><tr><td>Chassis</td><td>861.5</td><td>449</td><td>187</td><td>1 and 1.5&nbsp;mm</td><td>1</td></tr><tr><td>Control box</td><td>467.6</td><td>76.4</td><td>157.6</td><td>1 and 1.5&nbsp;mm</td><td>1</td></tr><tr><td>Mattress tray</td><td>822</td><td>377</td><td>13.05</td><td>2&nbsp;mm</td><td>1</td></tr></tbody>
@@ -110,7 +117,7 @@ li{margin:6px 0}
 <section>
 <h2>Notes</h2>
 <ul><li>Sizes are measured outside to outside on the finished, folded parts.</li><li>The four groups are drawn separately. Their position in the assembled machine is not in the files, so no total machine height is given.</li><li>The chassis length includes the drawer cover, which stands 1.5 mm outside the shell.</li><li>The chassis width includes two front tabs that stand 16 mm out, and the height includes a hand pocket that stands 1 mm below the floor. The shell alone is 860 x 433 x 186.</li><li>The chassis drawing shows one each of the floor rib, tray ledge and hand pocket. One incubator needs 2 floor ribs, 2 tray ledges and 4 hand pockets.</li></ul>
-<nav><a href="../">3D view</a><a href="../bom/">Parts list and nesting</a><a href="Incubator_overall_dimensions.pdf">Download PDF</a></nav>
+<nav><a href="Incubator_overall_dimensions.pdf">Download PDF</a></nav>
 </section>
 </main>
 </body>

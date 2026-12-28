@@ -84,14 +84,14 @@ main{display:block}.col{border:0}
 </head>
 <body>
 <!--sitenav--><style>
-.sitenav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 6px;border-bottom:1px solid #8886;font:13px/1.2 system-ui,sans-serif;overflow-wrap:normal}
-.sitenav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:2px 3px;color:inherit;border:1px solid transparent;border-radius:4px}
+.sitenav{display:grid;grid-template-columns:repeat(5,minmax(min-content,1fr));gap:2px;padding:4px 4px;border-bottom:1px solid #8886;font:12px/1.2 system-ui,sans-serif;overflow-wrap:normal}
+.sitenav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:2px 1px;color:inherit;border:1px solid transparent;border-radius:4px}
 .sitenav a[aria-current=page]{font-weight:700;text-decoration:none;border-color:currentColor}
-@media(min-width:700px){.sitenav{display:flex;gap:8px;padding:4px 12px}.sitenav a{padding:2px 10px;min-height:34px}}
+@media(min-width:700px){.sitenav{display:flex;gap:8px;padding:4px 12px;font-size:13px}.sitenav a{padding:2px 10px;min-height:34px}}
 @media print{.sitenav{display:none}}
 </style><style>
 @media(min-width:900px){#view{height:calc(100vh - 235px)}}
-</style><div class="sitenav" role="navigation" aria-label="Pages"><a href="../">Weld lines 3D</a><a href="../sequence/" aria-current="page">Welding sequence</a><a href="../weld-spots/">Weld spots and lines</a><a href="../bom/">BOM and nesting</a></div><!--/sitenav-->
+</style><div class="sitenav" role="navigation" aria-label="Pages"><a href="../">Weld lines 3D</a><a href="../sequence/" aria-current="page">Welding sequence</a><a href="../weld-spots/">Weld spots and lines</a><a href="../bom/">BOM and nesting</a><a href="../dimensions/">Dimensions</a></div><!--/sitenav-->
 <header>
 <h1>Incubator welding sequence</h1>
 <p class="warn"><b>Proposed sequence.</b> The welder must confirm it on a test piece. The effect of the order on the mm is not calculated.</p>

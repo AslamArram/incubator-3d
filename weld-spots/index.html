@@ -101,10 +101,10 @@ nav{order:1;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}nav button{flex:
 </head>
 <body>
 <!--sitenav--><style>
-.sitenav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 6px;border-bottom:1px solid #8886;font:13px/1.2 system-ui,sans-serif;overflow-wrap:normal}
-.sitenav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:2px 3px;color:inherit;border:1px solid transparent;border-radius:4px}
+.sitenav{display:grid;grid-template-columns:repeat(5,minmax(min-content,1fr));gap:2px;padding:4px 4px;border-bottom:1px solid #8886;font:12px/1.2 system-ui,sans-serif;overflow-wrap:normal}
+.sitenav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:2px 1px;color:inherit;border:1px solid transparent;border-radius:4px}
 .sitenav a[aria-current=page]{font-weight:700;text-decoration:none;border-color:currentColor}
-@media(min-width:700px){.sitenav{display:flex;gap:8px;padding:4px 12px}.sitenav a{padding:2px 10px;min-height:34px}}
+@media(min-width:700px){.sitenav{display:flex;gap:8px;padding:4px 12px;font-size:13px}.sitenav a{padding:2px 10px;min-height:34px}}
 @media print{.sitenav{display:none}}
 </style><style>
 .sitenav{order:-1}
@@ -122,7 +122,7 @@ body{display:grid;grid-template-columns:minmax(0,1fr) 440px;align-content:start;
 .controls>.form label{max-width:none}.controls>.form .wide{grid-column:1/-1}
 .row>span{max-width:none;flex:1 1 100%}
 aside{grid-column:2;grid-row:6}}
-</style><div class="sitenav" role="navigation" aria-label="Pages"><a href="../">Weld lines 3D</a><a href="../sequence/">Welding sequence</a><a href="../weld-spots/" aria-current="page">Weld spots and lines</a><a href="../bom/">BOM and nesting</a></div><!--/sitenav-->
+</style><div class="sitenav" role="navigation" aria-label="Pages"><a href="../">Weld lines 3D</a><a href="../sequence/">Welding sequence</a><a href="../weld-spots/" aria-current="page">Weld spots and lines</a><a href="../bom/">BOM and nesting</a><a href="../dimensions/">Dimensions</a></div><!--/sitenav-->
 <header>
 <h1>Incubator: weld spots and lines, with a distortion example</h1>
 <p id="weldans" role="status">Calculated as continuous lines.</p>
